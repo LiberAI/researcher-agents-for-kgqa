@@ -2,11 +2,16 @@
 
 import json
 import logging
+import os
 
 import fastapi
 from fastapi.responses import HTMLResponse, StreamingResponse
 
 from src.agent import KGQAAgent, MODELS, DEFAULT_MODEL
+
+# Gate the (potentially expensive) evaluation runs behind a flag.
+# Disabled by default; set EVAL_ENABLED=1 locally to run benchmarks.
+EVAL_ENABLED = os.getenv("EVAL_ENABLED", "0").lower() in ("1", "true", "yes")
 
 # Slug -> OpenRouter model ID mapping for path-based endpoints
 MODEL_SLUGS = {m["id"].split("/")[-1]: m["id"] for m in MODELS}
@@ -74,7 +79,7 @@ async def get_answer(question: str, dataset: str):
 
 @app.get("/models")
 async def get_models():
-    return {"models": MODELS, "default": DEFAULT_MODEL}
+    return {"models": MODELS, "default": DEFAULT_MODEL, "eval_enabled": EVAL_ENABLED}
 
 
 # --- Streaming endpoint (SSE) ---
@@ -142,6 +147,8 @@ def _eval_stream(n: int, model: str | None = None, shuffle: bool = True):
 
 @app.get("/evaluate")
 async def evaluate(n: int = 10, model: str | None = None, shuffle: bool = True):
+    if not EVAL_ENABLED:
+        raise fastapi.HTTPException(403, "Evaluation is disabled on this instance (set EVAL_ENABLED=1 to enable).")
     return StreamingResponse(
         _eval_stream(n, model=model, shuffle=shuffle),
         media_type="text/event-stream",
@@ -386,6 +393,9 @@ HTML_PAGE = """\
       <button id="eval-btn" onclick="runEval()">Run</button>
       <button id="eval-full-btn" onclick="runEval(true)" style="background:var(--green)">Full benchmark (100)</button>
     </div>
+    <div id="eval-disabled-note" style="display:none;color:var(--amber);font-size:.85rem;margin-bottom:1rem">
+      Live evaluation is disabled on this instance to avoid incurring LLM costs. Past results are shown below.
+    </div>
     <div id="eval-progress"></div>
     <!-- Single-model results -->
     <div id="eval-single" style="display:none">
@@ -428,6 +438,16 @@ fetch('/models').then(r => r.json()).then(d => {
   allOpt.value = 'all';
   allOpt.textContent = 'All models (comparison)';
   evalSel.appendChild(allOpt);
+  // Disable evaluation controls when the server has it gated off (cost control)
+  if (!d.eval_enabled) {
+    for (const id of ['eval-btn', 'eval-full-btn']) {
+      const b = document.getElementById(id);
+      if (b) { b.disabled = true; b.style.opacity = '0.5'; b.style.cursor = 'not-allowed'; }
+    }
+    evalSel.disabled = true;
+    const note = document.getElementById('eval-disabled-note');
+    if (note) note.style.display = 'block';
+  }
 });
 // Load past runs on startup
 refreshPastRuns();
@@ -669,6 +689,9 @@ function renderSavedAll(data) {
 const CHART_COLORS = ['#6366f1','#22c55e','#f59e0b','#3b82f6','#ef4444','#ec4899'];
 
 function runEval(full) {
+  if (document.getElementById('eval-btn').disabled && document.getElementById('eval-full-btn').disabled) {
+    return;  // evaluation gated off on this instance
+  }
   const n = full ? 100 : (parseInt(document.getElementById('eval-n').value) || 10);
   const shuffle = !full;
   const model = document.getElementById('eval-model').value;

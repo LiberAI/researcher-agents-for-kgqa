@@ -19,7 +19,7 @@ dotenv.load_dotenv(override=True)
 
 logger = logging.getLogger(__name__)
 
-DBPEDIA_SPARQL_ENDPOINT = "http://localhost:7878/query"
+DBPEDIA_SPARQL_ENDPOINT = os.getenv("DBPEDIA_SPARQL_ENDPOINT", "http://research.liberai.org:7878/sparql")
 
 PROMPT_VERSION = "v9"
 

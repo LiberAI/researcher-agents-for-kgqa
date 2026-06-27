@@ -16,9 +16,10 @@ An agentic KGQA system that translates natural language questions into SPARQL qu
 4. **SPARQL generation** — LLM generates a query from linked entities + ontology context
 5. **Verify & revise** — Query is executed; if it returns 0 results, the LLM revises up to 2 times
 
-Supports two datasets:
-- **DBpedia 2015-10** (`https://text2sparql.aksw.org/2025/dbpedia/` and `https://text2sparql.aksw.org/2026/dbpedia/`)
-- **Corporate CK25** (`https://text2sparql.aksw.org/2026/corporate/`)
+Supports three datasets:
+- **DBpedia 2015-10 (DB25)** — `https://text2sparql.aksw.org/2025/dbpedia/`
+- **DBpedia 2015-10 (DB26)** — `https://text2sparql.aksw.org/2026/dbpedia/`
+- **Corporate CK25** — `https://text2sparql.aksw.org/2026/corporate/`
 
 ---
 

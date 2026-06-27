@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Towards Researcher Agents for Knowledge-Graph Question Answering"
+type: software
+authors:
+  - family-names: Soru
+    given-names: Tommaso
+    email: tom@liberai.org
+    affiliation: "Liber AI Research, London, United Kingdom"
+  - family-names: Oyewale
+    given-names: Abdulsobur
+    email: abdulsobur@liberai.org
+    affiliation: "Liber AI Research, London, United Kingdom"
+conference:
+  name: "Second International TEXT2SPARQL Challenge, Co-Located with Text2KG at ESWC 2026"
+  date-start: "2026-05-10"
+  location: "Dubrovnik, Croatia"
+url: "http://research.liberai.org:8000/"
+repository-code: "https://github.com/LiberAI/researcher-agents-for-kgqa"
+license: MIT
